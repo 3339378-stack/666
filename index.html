@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 编程助手安装服务</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #030712; color: #d1d5db; line-height: 1.6;
+  }
+
+  .grid-bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .025;
+    background-image:
+      linear-gradient(rgba(255,255,255,.4) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.4) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .hero {
+    position: relative; z-index: 1; text-align: center;
+    padding: 90px 24px 56px;
+  }
+  .hero::after {
+    content: ""; position: absolute; top: -80px; left: 50%; transform: translateX(-50%);
+    width: 480px; height: 180px;
+    background: radial-gradient(ellipse, rgba(59,130,246,.12), transparent 70%);
+    pointer-events: none;
+  }
+  .hero h1 {
+    position: relative; font-size: 2.6rem; font-weight: 800; letter-spacing: -1.5px;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa 50%, #22d3ee);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero .tagline {
+    margin-top: 14px; font-size: .95rem; color: #4b5563;
+    letter-spacing: 3px; text-transform: uppercase;
+  }
+
+  .container { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 0 24px 64px; }
+
+  /* ---- Pricing Grid ---- */
+  .pricing {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px; margin-bottom: 56px;
+  }
+
+  .card {
+    background: rgba(15, 23, 42, .8); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,.06); border-radius: 18px;
+    padding: 28px 26px 24px; transition: all .25s ease;
+  }
+  .card:hover {
+    border-color: rgba(96,165,250,.25);
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px rgba(0,0,0,.5), 0 0 80px rgba(59,130,246,.04);
+  }
+
+  .card.recommended {
+    border-color: rgba(6,182,212,.25);
+    background: rgba(17, 26, 44, .92);
+    box-shadow: 0 0 80px rgba(6,182,212,.04);
+  }
+  .card.recommended::after {
+    content: "推荐"; position: absolute; top: 16px; right: 16px;
+    background: linear-gradient(135deg, #0891b2, #2563eb); color: #fff;
+    font-size: .68rem; font-weight: 700; padding: 4px 14px; border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  .card h3 {
+    font-size: 1.15rem; font-weight: 700; color: #f1f5f9; margin-bottom: 6px;
+  }
+  .card > .sub {
+    font-size: .8rem; color: #475569; margin-bottom: 20px; line-height: 1.5;
+  }
+
+  .prices { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .prices .item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(255,255,255,.02); border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .prices .item .mode {
+    display: flex; align-items: center; gap: 8px; font-size: .82rem; color: #94a3b8;
+  }
+  .prices .item .price {
+    font-size: 1.15rem; font-weight: 800; color: #f8fafc;
+    background: linear-gradient(135deg, #e2e8f0, #fff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .dot.remote { background: #3b82f6; box-shadow: 0 0 8px rgba(59,130,246,.5); }
+  .dot.local  { background: #22d3ee; box-shadow: 0 0 8px rgba(34,211,238,.5); }
+
+  .card ul {
+    list-style: none; padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,.04);
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .card ul li {
+    font-size: .8rem; color: #94a3b8; padding-left: 16px; position: relative;
+  }
+  .card ul li::before {
+    content: ""; position: absolute; left: 0; top: 7px;
+    width: 5px; height: 5px; background: #22d3ee; border-radius: 50%; opacity: .7;
+  }
+
+  /* ---- FAQ ---- */
+  .faq-title {
+    text-align: center; font-size: 1.3rem; font-weight: 700; color: #e2e8f0;
+    margin-bottom: 28px;
+  }
+  .faq { display: flex; flex-direction: column; gap: 8px; }
+  .faq-item {
+    background: rgba(15,23,42,.5); border: 1px solid rgba(255,255,255,.04);
+    border-radius: 14px; padding: 20px 24px;
+  }
+  .faq-item h4 {
+    font-size: .9rem; font-weight: 600; color: #e2e8f0; margin-bottom: 8px;
+  }
+  .faq-item p { font-size: .84rem; color: #64748b; line-height: 1.75; }
+
+  .skill-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px 20px;
+  }
+  .skill-grid span {
+    font-size: .8rem; color: #64748b; white-space: nowrap;
+  }
+  .skill-grid span::before { content: ""; display: none; }
+
+  .footer {
+    position: relative; z-index: 1; text-align: center;
+    padding: 32px 24px; color: #1f2937; font-size: .75rem;
+    border-top: 1px solid rgba(255,255,255,.02);
+  }
+
+  @media (max-width: 640px) {
+    .pricing { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 1.7rem; }
+    .hero { padding: 60px 20px 40px; }
+    .skill-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<div class="hero">
+  <h1>AI 编程助手安装服务</h1>
+  <p class="tagline">Claude Code &amp; Codex · 专业配置</p>
+</div>
+
+<div class="container">
+
+  <!-- Pricing -->
+  <div class="pricing">
+
+    <div class="card">
+      <h3>Claude Code 基础安装</h3>
+      <div class="sub">一键安装 + 18 技能包 + API 配置</div>
+      <div class="prices">
+        <div class="item">
+          <span class="mode"><span class="dot remote"></span>UU 远程</span>
+          <span class="price">¥ 39</span>
+        </div>
+        <div class="item">
+          <span class="mode"><span class="dot local"></span>线下（仅限电子学院）</span>
+          <span class="price">¥ 79</span>
+        </div>
+      </div>
+      <ul>
+        <li>Claude Code 一键安装</li>
+        <li>18 个专业技能包预置</li>
+        <li>API 连接配置（3 种模式）</li>
+        <li>双击启动，即拷即用</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>定制安装</h3>
+      <div class="sub">基础全部 + VS Code + Obsidian</div>
+      <div class="prices">
+        <div class="item">
+          <span class="mode"><span class="dot remote"></span>UU 远程</span>
+          <span class="price">¥ 69</span>
+        </div>
+        <div class="item">
+          <span class="mode"><span class="dot local"></span>线下（仅限电子学院）</span>
+          <span class="price">¥ 129</span>
+        </div>
+      </div>
+      <ul>
+        <li>基础安装全部内容</li>
+        <li>VS Code 集成 — 编辑器内使用 AI</li>
+        <li>Obsidian 集成 — AI 辅助笔记写作</li>
+        <li>7 天售后</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Codex CLI 安装</h3>
+      <div class="sub">OpenAI Codex 独立安装配置</div>
+      <div class="prices">
+        <div class="item">
+          <span class="mode"><span class="dot remote"></span>UU 远程</span>
+          <span class="price">¥ 39</span>
+        </div>
+        <div class="item">
+          <span class="mode"><span class="dot local"></span>线下（仅限电子学院）</span>
+          <span class="price">¥ 79</span>
+        </div>
+      </div>
+      <ul>
+        <li>Codex CLI 安装配置</li>
+        <li>API Key 设置</li>
+        <li>代码库索引初始化</li>
+        <li>可与 Claude Code 协同使用</li>
+      </ul>
+    </div>
+
+    <div class="card recommended">
+      <h3>全装套餐</h3>
+      <div class="sub">Claude Code + Codex + VS Code + Obsidian 一步到位</div>
+      <div class="prices">
+        <div class="item">
+          <span class="mode"><span class="dot remote"></span>UU 远程</span>
+          <span class="price">¥ 89</span>
+        </div>
+        <div class="item">
+          <span class="mode"><span class="dot local"></span>线下（仅限电子学院）</span>
+          <span class="price">¥ 159</span>
+        </div>
+      </div>
+      <ul>
+        <li>Claude Code 基础安装全部</li>
+        <li>Codex CLI 安装全部</li>
+        <li>VS Code 集成 + Obsidian 集成</li>
+        <li>7 天售后</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- FAQ -->
+  <div class="faq-title">常见问题</div>
+  <div class="faq">
+
+    <div class="faq-item">
+      <h4>安装后还需付费吗？</h4>
+      <p>Claude Code 和 Codex 本身免费。建议搭配国内大模型 DeepSeek V4 使用，价格远低于海外模型，响应速度也更快。</p>
+    </div>
+
+    <div class="faq-item">
+      <h4>包含哪些技能包？</h4>
+      <div class="skill-grid">
+        <span>GSAP Core — 动画核心</span>
+        <span>GSAP Timeline — 动画编排</span>
+        <span>GSAP ScrollTrigger — 滚动动画</span>
+        <span>GSAP React — React 集成</span>
+        <span>GSAP Frameworks — 跨框架</span>
+        <span>GSAP Plugins — 插件系统</span>
+        <span>GSAP Performance — 性能优化</span>
+        <span>GSAP Utils — 工具函数</span>
+        <span>Ponytail — 极简代码</span>
+        <span>Ponytail Review — 代码审查</span>
+        <span>Ponytail Audit — 工程审计</span>
+        <span>Ponytail Debt — 技术债</span>
+        <span>Ponytail Gain — 效果统计</span>
+        <span>Ponytail Help — 帮助</span>
+        <span>Image Gen — AI 图片生成</span>
+        <span>Vision — 图片识别</span>
+        <span>Coze CLI — Coze 工具</span>
+        <span>Coze Agent — Agent 协作</span>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <h4>远程怎么操作？</h4>
+      <p>通过 UU 远程桌面连接，根据网络速度快慢，约 15-30 分钟完成。你只需要能上网的电脑。</p>
+    </div>
+
+    <div class="faq-item">
+      <h4>线下上门范围？</h4>
+      <p>仅限电子学院校内，支持宿舍上门安装。校外暂不提供线下服务。</p>
+    </div>
+
+  </div>
+
+</div>
+
+
+  <div style="text-align:center;margin-top:48px;padding:24px 20px;background:rgba(15,23,42,.5);border:1px solid rgba(255,255,255,.05);border-radius:14px">
+    <div style="font-size:.85rem;color:#64748b;margin-bottom:10px">联系方式</div>
+    <div style="font-size:1.2rem;font-weight:700;color:#f1f5f9;letter-spacing:2px">18315666239</div>
+    <div style="font-size:.78rem;color:#475569;margin-top:6px">电话 / 微信同号 · 预约请备注"AI安装"</div>
+  </div>
+
+安装完成后即可使用 · 不提供编程教学服务</div>
+</body>
+</html>
